@@ -140,5 +140,5 @@ class CliBot:
             print(f"Бот: {bot_reply}")
 
 if __name__ == "__main__":
-    bot = CliBot(model_class='ollama')
+    bot = CliBot(model_class='gpt')
     bot()
