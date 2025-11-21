@@ -7,3 +7,4 @@ langgraph
 # langgraph-checkpoint-sqlite
 langchain-ollama
 ollama
+pydantic==2.11.3

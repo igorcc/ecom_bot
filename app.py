@@ -1,24 +1,21 @@
-import os
-from dotenv import load_dotenv
-from langchain_core.language_models import BaseChatModel
-from typing import Union
 import json
+import logging
+import os
 import re
+from typing import Union
 
-from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
+from dotenv import load_dotenv
+from langchain_core.chat_history import InMemoryChatMessageHistory
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.runnables.history import RunnableWithMessageHistory
+from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
-import logging
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder, PromptTemplate
-from langchain_core.chat_history import InMemoryChatMessageHistory
-from langchain_core.runnables.history import RunnableWithMessageHistory
-from langchain_openai import ChatOpenAI
-from langchain_ollama import ChatOllama
-from langsmith import uuid7
-
-
-class cli_bot():
+class CliBot:
     def __init__(self, model_class):
         # create logging
         logging.basicConfig(
@@ -47,7 +44,7 @@ class cli_bot():
         with open('data/orders.json', 'r', encoding='utf-8') as f:
             self.db = json.load(f)
 
-    def init_model(self, model_class) -> Union[BaseChatModel,None]:
+    def init_model(self, model_class) -> Union[BaseChatModel,None]:  # noqa
         if model_class == 'ollama':
             chat_model = ChatOllama(
                 model=os.getenv('OLLAMA_MODEL'),
@@ -57,13 +54,16 @@ class cli_bot():
             )
         elif model_class == 'gpt':
             chat_model = ChatOpenAI(
-                model_name=os.getenv('OPENAI_MODEL')
+                model=os.getenv('OPENAI_MODEL'),
+                api_key=os.getenv("OPENAI_API_KEY"),
+                base_url=os.getenv("OPENAI_BASE_URL", "https://api.proxyapi.ru/openai/v1"),
+                temperature=0.2,
             )
         else:
             return None
         return chat_model
 
-    def get_messages_history(self, session_id: str, messages: list) -> InMemoryChatMessageHistory:
+    def get_messages_history(self, session_id: str, messages: list) -> InMemoryChatMessageHistory:  # noqa
         imcmh = InMemoryChatMessageHistory()
         _messages = []
         for item in messages:
@@ -126,7 +126,7 @@ class cli_bot():
             try:
                 responce = self.chain_with_history.invoke(
                     {"question": user_text},
-                    {"configurable": {"session_id": self.session_id}}
+                    {"configurable": {"session_id": self.session_id}}  # noqa
                 )
             except Exception as e:
                 # Логируем и выводим ошибку, продолжаем чат
@@ -140,5 +140,5 @@ class cli_bot():
             print(f"Бот: {bot_reply}")
 
 if __name__ == "__main__":
-    bot = cli_bot(model_class='ollama')
+    bot = CliBot(model_class='ollama')
     bot()
