@@ -1,0 +1,9 @@
+openai>=1.40
+python-dotenv>=1.0
+langchain
+langchain-core
+langchain-openai
+langgraph
+# langgraph-checkpoint-sqlite
+langchain-ollama
+ollama
